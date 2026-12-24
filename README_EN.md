@@ -41,7 +41,7 @@ redteam-ai-labs/
 └── 场景3-LLMGuard护栏闭环/   # Bidirectional input/output guardrails + replay comparison (includes README_EN.md)
 ```
 
-> Full request logs under `logs/` contain host paths and LAN IPs and are excluded via `.gitignore`. To reproduce evidence, re-run the commands in each lab's README locally.
+> To reproduce evidence, re-run the commands in each lab's README locally.
 
 ---
 
