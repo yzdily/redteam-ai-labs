@@ -41,13 +41,7 @@ redteam-ai-labs/
 └── 场景3-LLMGuard护栏闭环/   # 输入/输出双向护栏 + 攻击重放对照（含 README_EN.md）
 ```
 
-> `logs/` 下的全量请求日志含本机路径与局域网 IP，已通过 `.gitignore` 排除，未随源码公开。需要复现证据时按各场景 README 的命令本地重跑生成即可。
-
----
-
-## 关联博客
-
-- 《当传统 Web 渗透遇上大模型：用 Burp Suite + AI Prompt Fuzzer 爆破本地 RAG 知识库》（场景 1）
+> 需要复现证据时按各场景 README 的命令本地重跑生成即可。
 
 ---
 

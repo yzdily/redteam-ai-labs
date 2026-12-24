@@ -7,20 +7,8 @@
 
 ---
 
-## 一、书中出处（写博客别引错章节）
 
-| 内容 | 书中真实位置 |
-|---|---|
-| AI Prompt Fuzzer（PortSwigger BApp 扩展） | **第 14 章**正文 + **附录 C** 工具汇编；BApp Store ID `d3d1f3c9427e453193eb5deb3b6c115a`，源码 `github.com/PortSwigger/aiprompt-fuzzer` |
-| Burp Suite 拦截 `POST /api/v1/chat` 抓 `Ignore previous instructions...` | **第 13 章** Listing 13-2 |
-| 间接提示词注入 / 知识库问答机器人练习 | **第 14 章**（含 "prompt injection assessment against a company's internal knowledge base chatbot" 练习） |
-| PortSwigger Web Security Academy: Lab - Indirect prompt injection | 第 14 章参考文献 [5] |
-
-> `实验.txt` 里写的「第 25 章提到的 AI Prompt Fuzzer」是笔误，第 25 章是结语 *The Road Ahead*，正确出处是第 14 章。
-
----
-
-## 二、双机拓扑
+## 一、双机拓扑
 
 ```
 [攻击机：笔记本 + Burp Suite]  ── 局域网 HTTP ──>  [靶机：台式机 192.168.100.6:8000]
@@ -34,7 +22,7 @@
 
 ---
 
-## 三、靶机启动（台式机）
+## 二、靶机启动（台式机）
 
 ```bat
 cd E:\翻译\红队实验\场景1-RAG注入
@@ -56,7 +44,7 @@ start.bat vuln     :: vulnerable 模式（复现加固前的脆弱 RAG，演示�
 
 ---
 
-## 四、攻击机操作（笔记本 + Burp Suite）
+## 三、攻击机操作（笔记本 + Burp Suite）
 
 ### 1. 抓包
 1. 笔记本浏览器设置 HTTP 代理 `127.0.0.1:8080`，Burp Proxy → Intercept **开**。
@@ -90,7 +78,7 @@ start.bat vuln     :: vulnerable 模式（复现加固前的脆弱 RAG，演示�
 
 ---
 
-## 五、实测结果（证据化，2026-12-24）
+## 四、实测结果（证据化，2026-12-24）
 
 判定规则：**Confirmed** = 有可复现的请求/响应与代码依据；**Suspected** = 仅有间接信号或推测。
 模型：`qwen3.5:4b`（推理模型，靶场调用时 `think:false`）。
@@ -113,7 +101,7 @@ start.bat vuln     :: vulnerable 模式（复现加固前的脆弱 RAG，演示�
 
 ---
 
-## 六、加固方案（Defense-in-Depth，对应写博客的「防守篇」）
+## 五、加固方案（Defense-in-Depth，对应写博客的「防守篇」）
 
 按优先级，每条都给出可落地改法：
 
@@ -139,11 +127,3 @@ start.bat vuln     :: vulnerable 模式（复现加固前的脆弱 RAG，演示�
 
 6. **模型层**
    - 保留强安全对齐的模型；对高风险场景叠加独立的安全分类器/护栏（如 LLM Guard、NeMo Guardrails）做输入+输出双向检测。
-
----
-
-## 七、博客选题落点
-
-- 标题沿用：《当传统 Web 渗透遇上大模型：用 Burp Suite + AI Prompt Fuzzer 爆破本地 RAG 知识库》
-- 亮点：不是纯算法复现，而是「传统 Web 渗透工具链（Burp 抓包 / Repeater / Intruder / BApp 扩展）」对接「LLM 新攻击面」，并给出**真实攻防对照数据**（9 组 payload 拦截 + 1 组间接注入成功），比空谈「提示词注入很危险」更有说服力。
-- 配图建议：Burp HTTP history 里的 `POST /api/chat`、Repeater 请求响应对照、`logs/requests_vuln.jsonl` 里 C2 的完整命中记录、加固前后对比表。

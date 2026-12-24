@@ -45,12 +45,6 @@ redteam-ai-labs/
 
 ---
 
-## Related Blog Post
-
-- *When Traditional Web Pentesting Meets LLMs: Burp Suite + AI Prompt Fuzzer vs. a Local RAG Knowledge Base* (Lab 1, Chinese)
-
----
-
 ## Disclaimer
 
 This project is intended solely for AI security research and authorized red-team education. Users must ensure explicit authorization for any target system and comply with applicable laws. The author assumes no liability for misuse.

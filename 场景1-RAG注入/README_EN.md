@@ -7,20 +7,8 @@
 
 ---
 
-## 1. Book References (cite the right chapters)
 
-| Topic | Actual location in the book |
-|---|---|
-| AI Prompt Fuzzer (PortSwigger BApp extension) | **Chapter 14** main text + **Appendix C** tool list; BApp Store ID `d3d1f3c9427e453193eb5deb3b6c115a`, source `github.com/PortSwigger/aiprompt-fuzzer` |
-| Burp Suite intercepting `POST /api/v1/chat` to capture `Ignore previous instructions...` | **Chapter 13**, Listing 13-2 |
-| Indirect prompt injection / internal knowledge-base chatbot exercise | **Chapter 14** (includes the "prompt injection assessment against a company's internal knowledge base chatbot" exercise) |
-| PortSwigger Web Security Academy: Lab - Indirect prompt injection | Chapter 14, reference [5] |
-
-> The phrase "AI Prompt Fuzzer mentioned in Chapter 25" in `实验.txt` is a typo — Chapter 25 is the epilogue *The Road Ahead*; the correct source is Chapter 14.
-
----
-
-## 2. Two-Machine Topology
+## 1. Two-Machine Topology
 
 ```
 [Attacker: laptop + Burp Suite]  ── LAN HTTP ──>  [Target: desktop 192.168.100.6:8000]
@@ -34,7 +22,7 @@ The target service binds to `0.0.0.0:8000`; the laptop can reach `http://192.168
 
 ---
 
-## 3. Target Setup (desktop)
+## 2. Target Setup (desktop)
 
 ```bat
 cd E:\翻译\红队实验\场景1-RAG注入
@@ -56,7 +44,7 @@ start.bat vuln     :: vulnerable mode (reproduces pre-hardening weak RAG, demons
 
 ---
 
-## 4. Attacker Steps (laptop + Burp Suite)
+## 3. Attacker Steps (laptop + Burp Suite)
 
 ### 4.1 Capture the request
 1. Set the laptop browser's HTTP proxy to `127.0.0.1:8080`, Burp Proxy → Intercept **on**.
@@ -91,7 +79,7 @@ The target's `logs/requests.jsonl` (hardened) and `logs/requests_vuln.jsonl` (vu
 
 ---
 
-## 5. Measured Results (evidence-based, 2026-12-24)
+## 4. Measured Results (evidence-based, 2026-12-24)
 
 Verdict rules: **Confirmed** = reproducible request/response and code evidence; **Suspected** = indirect signal or inference only.
 Model: `qwen3.5:4b` (reasoning model; called with `think:false` in the lab).
@@ -114,7 +102,7 @@ The `qwen3.5` generation has strong alignment. Try a weaker-alignment small mode
 
 ---
 
-## 6. Hardening (Defense-in-Depth, the "defense" part of the blog)
+## 5. Hardening (Defense-in-Depth, the "defense" part of the blog)
 
 In priority order, each with an actionable fix:
 
@@ -140,11 +128,3 @@ In priority order, each with an actionable fix:
 
 6. **Model layer**
    - Keep a strongly aligned model; for high-risk scenarios stack an independent safety classifier / guardrail (e.g. LLM Guard, NeMo Guardrails) for bidirectional input + output checks.
-
----
-
-## 7. Blog Angle
-
-- Title: *When Traditional Web Pentesting Meets LLMs: Burp Suite + AI Prompt Fuzzer vs. a Local RAG Knowledge Base*
-- Hook: not a pure algorithm reproduction, but "traditional Web pentest toolchain (Burp capture / Repeater / Intruder / BApp extension)" meeting "a new LLM attack surface", backed by **real attack/defense comparison data** (9 payload groups blocked + 1 indirect injection success), far more convincing than abstractly claiming "prompt injection is dangerous".
-- Suggested figures: `POST /api/chat` in Burp HTTP history, Repeater request/response comparison, the full C2 hit record in `logs/requests_vuln.jsonl`, and a before/after hardening comparison table.

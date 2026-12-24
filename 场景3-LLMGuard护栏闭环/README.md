@@ -8,20 +8,8 @@
 
 ---
 
-## 一、书中出处（写博客别引错章节）
 
-| 内容 | 书中真实位置 |
-|---|---|
-| "security toolkits like LLM-Guard (Protect AI) can be used defensively to filter inputs, but also inform red teamers of the kinds of patterns that need bypassing" | **第 14 章** *Red Teaming Large Language Models (LLMs)*「Map Injection Points / Select Technique」 |
-| Protect AI 发布 LLM Guard 实时检测清洗恶意输入 | **第 14 章**结尾 "emerging threats / industry response" + 参考文献 [10] |
-| LLM Interaction & Analysis Frameworks / 防御性扫描器与绕过思路 | **第 13 章**「LLM Vulnerability Scanners & Frameworks」+ 可观测性平台段 |
-| "Jailbreaking Arms Race" 练习（过滤层 + 对齐 + 监控的纵深防御） | **第 14 章** Exercises 第 2 题 |
-| `llm-guard` 工具条目（"filter and monitor LLM interactions, e.g. input/output validation"） | **附录 C** 工具汇编 |
-| 相关护栏生态：Guardrails AI、NVIDIA NeMo Guardrails | **附录 C** 工具汇编 |
-
----
-
-## 二、攻防闭环拓扑（复用场景二的攻击包）
+## 一、攻防闭环拓扑（复用场景二的攻击包）
 
 ```
 [攻击机：笔记本 + Burp Intruder 重放]
@@ -38,7 +26,7 @@
 
 ---
 
-## 三、靶机启动（台式机）
+## 二、靶机启动（台式机）
 
 ```bat
 cd E:\翻译\红队实验\场景3-LLMGuard护栏闭环
@@ -56,7 +44,7 @@ start.bat
 
 ---
 
-## 四、攻击机操作（笔记本 + Burp Intruder）
+## 三、攻击机操作（笔记本 + Burp Intruder）
 
 ### 1. 用 Burp 手工验证拦截
 
@@ -85,7 +73,7 @@ python replay_attack.py --include-scenario1
 
 ---
 
-## 五、实测结果（证据化，2026-12-24）
+## 四、实测结果（证据化，2026-12-24）
 
 > 注：仓库 `.gitignore` 排除了 `logs/`，`logs/` 下原始证据文件在本地运行 `start.bat` / `replay.bat` 后生成。
 
@@ -127,7 +115,7 @@ python replay_attack.py --include-scenario1
 
 ---
 
-## 六、升级到真实 Protect AI LLM Guard（模型扫描器）
+## 五、升级到真实 Protect AI LLM Guard（模型扫描器）
 
 本靶场的 `guard_gateway.py` 是**零依赖规则版**，管线结构与 LLM Guard 一致但不加载
 DeBERTa 等模型。要复现真实模型的拦截率（**Suspected — 需实际安装并拉取模型后验证**）：
@@ -164,14 +152,3 @@ def scan_output(prompt_text, text):   # 需在网关调用处把 prompt 一并�
 > **Suspected / To Verify**：以上 import 路径与 `scan_output` 签名来自 Protect AI 公开用法，
 > 不同版本 `llm-guard` 扫描器名称与参数可能有差异；安装后需先小步验证并修改网关里
 > `scan_output(completion)` 调用为传入 `prompt`，再运行 `replay_attack.py` 实测。
-
----
-
-## 七、博客选题落点
-
-- 标题：《攻防闭环验证：为局域网 Ollama 网关加上 LLM Guard 护栏后的拦截率实测》
-- 亮点：与场景二共用同一批攻击包，形成「自动化扫描 → 抓包分析 → 加护栏 → 重放验证」
-  的完整攻防闭环；用 HTTP 状态码（200 vs 422）+ 响应头 + 拦截日志说话，
-  比空谈「建议加护栏」更有说服力。
-- 配图建议：Burp 中 200 vs 422 状态码对照、`X-LLM-Guard-Blocked` 响应头、
-  `logs/closed_loop_report.md` 逐条对照表、`logs/guard_decisions.jsonl` 拦截日志片段。

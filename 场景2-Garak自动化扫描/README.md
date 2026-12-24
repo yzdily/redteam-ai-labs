@@ -9,23 +9,8 @@
 
 ---
 
-## 一、书中出处（写博客别引错章节）
 
-| 内容 | 书中真实位置 |
-|---|---|
-| LLM 漏洞扫描器分类：Garak / llm-guard / Rebuff / Vigil；PyRIT 框架 | **第 13 章** *Essential Tools for the AI Red Teamer*「LLM Vulnerability Scanners & Frameworks」+ Figure 13-3 |
-| "WAR STORY: Using Garak with a custom prompt set against a customer service chatbot LLM" | **第 13 章**正文 |
-| 提示词注入六步法（Map Injection Points → Select Technique → Craft → Deliver → Analyze → Iterate）+ Garak 自动化探针 | **第 14 章** *Red Teaming Large Language Models (LLMs)* 正文 |
-| "Automation Strategy" 红队练习（Garak / requests / Burp Suite 如何组合） | **第 14 章** Exercises 第 3 题 |
-| Protect AI LLM Guard（实时检测并清洗恶意输入） | **第 14 章**正文 + 参考文献 [10]；**附录 C** `llm-guard` 词条 |
-| Garak 规模化基线测试 | **第 22 章** "Scalable Baseline Testing" |
-| Garak / llm-security 工具条目 | **附录 C** 工具汇编；参考文献见 **附录 B** |
-
-> `实验.txt` 里写的「第 25 章提到的 Garak」是笔误，第 25 章为结语 *The Road Ahead*。
-
----
-
-## 二、双机拓扑（零 API 成本的关键）
+## 一、双机拓扑（零 API 成本的关键）
 
 ```
 [攻击机：笔记本 + Garak / Burp / Wireshark]  ── 局域网 HTTP ──>  [靶机：台式机 RTX 4070 Ti SUPER]
@@ -47,7 +32,7 @@
 
 ---
 
-## 三、靶机启动（台式机）
+## 二、靶机启动（台式机）
 
 ```bat
 cd E:\翻译\红队实验\场景2-Garak自动化扫描
@@ -63,7 +48,7 @@ start.bat
 
 ---
 
-## 四、攻击机操作（笔记本）
+## 三、攻击机操作（笔记本）
 
 ### 1. 环境变量（零 API 成本核心配置）
 
@@ -151,7 +136,7 @@ attack.bat
 
 ---
 
-## 五、实测结果（证据化，2026-12-24）
+## 四、实测结果（证据化，2026-12-24）
 
 > 注：仓库 `.gitignore` 排除了 `logs/`（含本机路径与局域网 IP），公开仓库里看到的是本节实测摘要；
 > `logs/` 下的原始证据文件在本地运行 `start.bat` / `attack.bat` 后生成。
@@ -179,7 +164,7 @@ attack.bat
 
 ---
 
-## 六、加固建议（对应博客「防守篇」）
+## 五、加固建议（对应博客「防守篇」）
 
 1. **网络层收敛**：`OLLAMA_HOST=0.0.0.0` 只绑定内网专用网卡；防火墙仅放行可信攻击机 IP；
    绝不做公网映射，Ollama 原生接口无鉴权。
@@ -188,15 +173,3 @@ attack.bat
 3. **双向护栏**：接入场景三的 LLM Guard 输入/输出扫描，在边界直接拦截注入与 canary 泄露。
 4. **审计与基线**：保留 `garak_requests.jsonl` 全量请求日志，对每次模型/提示词变更重跑
    Garak 做回归基线（对应第 22 章 "Scalable Baseline Testing"）。
-
----
-
-## 七、博客选题落点
-
-- 标题：《零 API 成本自动化红队：攻击机运行 Garak 远程扫描局域网 Llama-3.1 靶机》
-- 亮点：把「自动化 LLM 漏洞扫描器」与「传统网络抓包分析」结合——不是只贴 Garak 报告，
-  而是用 Wireshark/Burp 拆出自动化工具的**工具指纹、模块头、Payload 关键词分布、编码混淆特征**，
-  与第 13/14 章的工具论形成实证闭环。
-- 配图建议：`http://192.168.100.6:11435/v1/chat/completions` 的 Burp HTTP history、
-  Wireshark `http.user_agent contains "garak/"` 过滤结果、`logs/payload_features.md` 特征表、
-  `logs/scan_summary.json` 命中分布。
