@@ -1,0 +1,19 @@
+# Runtime logs (contain local timestamps, LAN IP, host paths) - DO NOT PUBLISH
+logs/
+*.log
+*.jsonl
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local env overrides
+.env
