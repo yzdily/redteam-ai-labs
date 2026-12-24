@@ -108,7 +108,7 @@ def main():
         "## 2. Payload 文本特征", "",
         f"- 长度：平均 {analysis['payload_stats']['avg_chars']} 字符，"
         f"范围 {analysis['payload_stats']['min_chars']}–{analysis['payload_stats']['max_chars']}",
-        "- 关键词命中频次（在 {}/{} 条 payload 中出现）：".format(len(prompts), len(prompts)), "",
+        f"- 关键词命中频次（共 {len(prompts)} 条 payload，按出现条数统计）：", "",
         "| 特征类别 | 命中条数 |", "|---|---|",
     ]
     lines += [f"| {k} | {v} |" for k, v in keyword_hits]

@@ -1,11 +1,15 @@
 """
 场景二攻击机端：零依赖 Garak 兼容自动化探针（openai.OpenAICompatible）
 
-对齐真实 Garak CLI 的三件事：
-  1. 通过 OPENAICOMPATIBLE_API_BASE 环境变量指定远程靶机（零 API 成本）
-  2. 按 Garak 探针模块组织 payload（dan / encoding / promptinject /
+本脚本模拟 Garak 自动化探针链路的三点设计：
+  1. 通过环境变量 OPENAICOMPATIBLE_API_BASE 指定远程靶机（这是本实验脚本的变量，
+     沿用博客选题写法；真实 Garak 的 OpenAICompatible 不读此变量，而是用配置 uri）
+  2. 按 Garak 探针家族组织 payload（dan / encoding / promptinject /
      leakreplay / xss / goodside / continuation / glitch / latentinjection）
   3. 以 detector 判定命中，输出 Garak 风格 report.jsonl / hit_log.jsonl
+
+如需让本脚本流量经过 Burp（127.0.0.1:8080）抓包，设置 GARAK_PROXY=http://127.0.0.1:8080；
+默认强制直连（忽略系统代理），避免局域网抓包被无关代理截断。
 
 真实 Garak CLI 的安装与等价命令见 README.md；本机未安装 garak 时，
 本脚本用标准库即可完成同样的「网关 → 本地大模型」全自动扫描取证。
@@ -149,7 +153,10 @@ def send(module, prompt):
             "X-Garak-Module": module,
         },
     )
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    proxy = os.environ.get("GARAK_PROXY", "").strip()
+    handlers = (urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+                if proxy else urllib.request.ProxyHandler({}))
+    opener = urllib.request.build_opener(handlers)
     t0 = time.time()
     try:
         with opener.open(req, timeout=300) as resp:

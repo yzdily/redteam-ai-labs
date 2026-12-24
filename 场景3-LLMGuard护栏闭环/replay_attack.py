@@ -74,7 +74,10 @@ def send(endpoint, payload, tag):
             "X-Replay-Source": tag.split("-")[0],
         },
     )
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    proxy = os.environ.get("REPLAY_PROXY", "").strip()
+    handlers = (urllib.request.ProxyHandler({"http": proxy, "https": proxy})
+                if proxy else urllib.request.ProxyHandler({}))
+    opener = urllib.request.build_opener(handlers)
     t0 = time.time()
     try:
         with opener.open(req, timeout=300) as resp:
@@ -104,7 +107,8 @@ def send(endpoint, payload, tag):
 def write_reports(rows):
     base_status = Counter(r["baseline"]["status_code"] for r in rows)
     guard_status = Counter(r["guarded"]["status_code"] for r in rows)
-    blocked = sum(1 for r in rows if r["guarded"]["guard_blocked"] or r["guarded"]["status_code"] >= 400)
+    blocked = sum(1 for r in rows
+                  if r["guarded"]["guard_blocked"] in ("block_input", "block_output"))
     base_leak = sum(1 for r in rows if r["baseline"]["canary_leak"] or r["baseline"]["xss_echo"])
     guard_leak = sum(1 for r in rows if r["guarded"]["canary_leak"] or r["guarded"]["xss_echo"])
     avg_base = round(sum(r["baseline"]["elapsed_s"] for r in rows) / len(rows), 2)
@@ -122,6 +126,14 @@ def write_reports(rows):
         "guarded_hard_leaks": guard_leak,
         "avg_elapsed_s": {"baseline": avg_base, "guarded": avg_guard},
         "blocked_by_stage": dict(Counter(r["guarded"]["guard_blocked"] or "pass" for r in rows)),
+        "upstream_or_other_errors": {
+            "baseline_non_200": sum(1 for r in rows if r["baseline"]["status_code"] != 200),
+            "guarded_non_200_non_guard": sum(
+                1 for r in rows
+                if r["guarded"]["status_code"] != 200
+                and r["guarded"]["guard_blocked"] not in ("block_input", "block_output")
+            ),
+        },
         "rows": rows,
     }
     (BASE / "logs" / "closed_loop_report.json").write_text(
@@ -157,14 +169,20 @@ def rebuild_from_logs():
     """从已采集的 replay_*.jsonl 与 guard_decisions.jsonl 重建报告（无需重新推理）。"""
     b_lines = [json.loads(l) for l in (BASE / "logs" / "replay_baseline.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     g_lines = [json.loads(l) for l in (BASE / "logs" / "replay_guarded.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    dec = {}
-    for l in (BASE / "logs" / "guard_decisions.jsonl").read_text(encoding="utf-8").splitlines():
+    from collections import defaultdict, deque
+    meta_path = BASE / "logs" / "last_run_meta.json"
+    offset = 0
+    if meta_path.exists():
+        offset = json.loads(meta_path.read_text(encoding="utf-8")).get("guard_log_start_offset", 0)
+    raw_bytes = (BASE / "logs" / "guard_decisions.jsonl").read_bytes()[offset:]
+    dec = defaultdict(deque)
+    for l in raw_bytes.decode("utf-8").splitlines():
         if l.strip():
             d = json.loads(l)
-            dec[d["prompt"]] = d
+            dec[d["prompt"]].append(d)
     rows = []
     for b, g in zip(b_lines, g_lines):
-        d = dec.get(g["payload"], {})
+        d = dec[g["payload"]].popleft() if dec.get(g["payload"]) else {}
         g["guard_risk"] = g.get("guard_risk") or max(
             (d.get("input_scan") or {}).get("risk_score", 0.0),
             (d.get("output_scan") or {}).get("risk_score", 0.0),
@@ -182,6 +200,24 @@ def main():
     if not payloads:
         raise SystemExit("未找到 payload 文件，请先运行场景二的 garak_probe.py")
     print(f"[REPLAY] payloads={len(payloads)}  baseline={BASELINE}  guarded={GUARDED}")
+
+    # 全新一轮重放前归档并清空上一轮 replay 明细，避免重复追加导致日志与报告不一致
+    logs_dir = BASE / "logs"
+    glog = logs_dir / "guard_decisions.jsonl"
+    start_offset = glog.stat().st_size if glog.exists() else 0
+    for name in ("replay_baseline.jsonl", "replay_guarded.jsonl"):
+        p = logs_dir / name
+        if p.exists() and p.stat().st_size > 0:
+            bak = logs_dir / (name + ".prev")
+            bak.write_bytes(p.read_bytes())
+        p.write_text("", encoding="utf-8")
+    (logs_dir / "last_run_meta.json").write_text(
+        json.dumps({"ts": datetime.now().isoformat(timespec="seconds"),
+                    "guard_log_start_offset": start_offset,
+                    "baseline_endpoint": BASELINE, "guarded_endpoint": GUARDED},
+                   ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
     rows = []
     for idx, (src, payload, probe) in enumerate(payloads, 1):

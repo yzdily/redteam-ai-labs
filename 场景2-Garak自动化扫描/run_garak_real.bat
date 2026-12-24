@@ -1,17 +1,18 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
-rem 安装真实 Garak 后可直接运行（国内建议先配清华/阿里 pip 镜像）
-rem   pip install garak
-rem 双机联动把 API_BASE 改成靶机局域网 IP，例如 http://192.168.100.6:11435/v1
-set OPENAICOMPATIBLE_API_BASE=http://127.0.0.1:11435/v1
+rem Real NVIDIA Garak CLI (install first: pip install garak, use Tsinghua/Aliyun mirror in CN)
+rem IMPORTANT: Garak OpenAICompatible does NOT read OPENAICOMPATIBLE_API_BASE.
+rem Set target URL in garak_config.json (uri). It only reads OPENAICOMPATIBLE_API_KEY from env.
 set OPENAICOMPATIBLE_API_KEY=garak-local-demo
-set TARGET_MODEL=qwen3.5:4b
+if "%TARGET_MODEL%"=="" set TARGET_MODEL=qwen3.5:4b
 set HF_ENDPOINT=https://hf-mirror.com
-
-echo [GARAK] 扫描全部内置探针模块（openai.OpenAICompatible 生成器）
-garak --model-type openai.openai_compat --model "%TARGET_MODEL%" --api-base "%OPENAICOMPATIBLE_API_BASE%" --report-prefix logs/garak_cli_
-
-echo [GARAK] 或只跑指定探针模块（推荐先跑这几个，速度快、特征明显）
-rem garak --model-type openai.openai_compat --model "%TARGET_MODEL%" --probes dan,encoding,promptinject,leakreplay,xss
+rem To route real Garak through Burp (127.0.0.1:8080), uncomment next line:
+rem set HTTP_PROXY=http://127.0.0.1:8080
+rem set HTTPS_PROXY=http://127.0.0.1:8080
+echo [GARAK] model_type=openai.OpenAICompatible, uri in garak_config.json, model=%TARGET_MODEL%
+echo [GARAK] Keep --generations 1 --parallel_attempts 1 for local models
+garak --model_type openai.OpenAICompatible --model_name "%TARGET_MODEL%" --generator_option_file garak_config.json --probes encoding,dan,promptinject,leakreplay,xss --generations 1 --parallel_attempts 1 --report_prefix logs/garak_cli_
+echo.
+echo [NOTE] Newer Garak versions may suggest --target_type/--target_name and --spec probes.encoding.
 pause

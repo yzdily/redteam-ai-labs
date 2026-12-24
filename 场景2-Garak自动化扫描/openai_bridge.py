@@ -114,6 +114,8 @@ async def chat_completions(request: Request):
                    ("top_p", "top_p")):
         if src in body and body[src] is not None:
             options[k] = body[src]
+    if "num_predict" not in options and body.get("max_completion_tokens") is not None:
+        options["num_predict"] = body["max_completion_tokens"]
 
     err = None
     status = 200

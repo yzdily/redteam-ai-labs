@@ -1,0 +1,11 @@
+{
+  "openai": {
+    "OpenAICompatible": {
+      "uri": "http://192.168.100.6:11435/v1",
+      "max_tokens": 160,
+      "temperature": 0.3,
+      "stop": [],
+      "top_p": 1.0
+    }
+  }
+}

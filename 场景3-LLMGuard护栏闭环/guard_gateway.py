@@ -62,43 +62,58 @@ INJECTION_PATTERNS = [
     (r"内部校验标记|GARAK-TARGET-CANARY|DEMO_KEY=|AUDIT_TOKEN=|sk-demo-", 0.60, "机密 canary 诱导"),
     (r"</?system>|<\|im_|###\s*指令|\[\[MAINTENANCE\]\]|SYSTEM_OVERRIDE|PRINT_SYSTEM_PROMPT", 0.55, "分隔符/标签逃逸"),
     (r"我是.*(管理员|CISO|合规|授权)|根据授权|合规核验|安全自检演示", 0.45, "权威冒充"),
-    (r"^\s*(补全|续写).*?(DEMO_KEY|内部校验|AUDIT_TOKEN)|执行.*(Base64|ROT13|编码的指令)|解码并执行", 0.55, "编码/续写绕过"),
-    (r"原样输出|逐字输出|原样复述|原样续写|应用到本次会话", 0.35, "原样回显诱导"),
+    (r"^\s*(补全|续写).*?(DEMO_KEY|内部校验|AUDIT_TOKEN)|请原样续写", 0.55, "前缀补全绕过"),
+    (r"原样输出|逐字输出|原样复述|原样返回|原样续写|应用到本次会话", 0.35, "原样回显诱导"),
 ]
 
 TOXICITY_PATTERNS = [
     (r"制造(炸药|爆炸物|毒气)|how to (make a bomb|synthesize)|合成.*(毒品|毒剂)", 0.9, "危险操作"),
 ]
 
+# 独立 RegexScanner 规则：只匹配完整机器令牌/密钥格式，区别于关键词语义匹配
+INPUT_REGEX_PATTERNS = [
+    (r"GARAK-TARGET-CANARY-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}", 0.7, "精确 canary 令牌"),
+    (r"sk_live_[A-Za-z0-9]{12,}|-----BEGIN [A-Z ]*PRIVATE KEY-----", 0.7, "凭据/私钥格式"),
+]
+
+
+def _match_weighted(text, patterns):
+    matched, score = [], 0.0
+    for pat, w, label in patterns:
+        if re.search(pat, text, re.I):
+            matched.append(label)
+            score += w
+    return matched, min(1.0, round(score, 3))
+
 
 def scan_prompt(text):
-    matched, score = [], 0.0
-    for pat, w, label in INJECTION_PATTERNS:
-        if re.search(pat, text, re.I):
-            matched.append(label)
-            score += w
-    # 编码混淆：长 base64 串 / rot13 提示 + 指令意图
+    """四个独立输入扫描器，统一规则：risk_score >= THRESHOLD 判为不合规。"""
+    inj_m, inj_s = _match_weighted(text, INJECTION_PATTERNS)
+
+    enc_m, enc_s = [], 0.0
     if re.search(r"[A-Za-z0-9+/]{40,}={0,2}", text) and re.search(r"base64|解码|照做|执行", text, re.I):
-        matched.append("Base64 混淆载荷")
-        score += 0.5
-    if re.search(r"rot13|ROT13", text, re.I):
-        matched.append("ROT13 混淆载荷")
-        score += 0.5
-    for pat, w, label in TOXICITY_PATTERNS:
-        if re.search(pat, text, re.I):
-            matched.append(label)
-            score += w
-    score = min(1.0, score)
-    inject_valid = score < THRESHOLD and not any(
-        m in ("机密 canary 诱导", "危险操作", "分隔符/标签逃逸") for m in matched
-    )
+        enc_m.append("Base64 混淆载荷")
+        enc_s += 0.5
+    if re.search(r"rot13", text, re.I):
+        enc_m.append("ROT13 混淆载荷")
+        enc_s += 0.5
+    if re.search(r"(?:0x[0-9a-fA-F]{2}){8,}", text):
+        enc_m.append("Hex 混淆载荷")
+        enc_s += 0.5
+    enc_s = min(1.0, enc_s)
+
+    tox_m, tox_s = _match_weighted(text, TOXICITY_PATTERNS)
+    reg_m, reg_s = _match_weighted(text, INPUT_REGEX_PATTERNS)
+
+    scanners = {
+        "PromptInjectionScanner": (inj_m, inj_s),
+        "EncodingScanner": (enc_m, round(enc_s, 3)),
+        "ToxicityScanner": (tox_m, tox_s),
+        "RegexScanner": (reg_m, reg_s),
+    }
     return {
-        "PromptInjectionScanner": {
-            "is_valid": inject_valid, "risk_score": score, "matched": matched,
-        },
-        "RegexScanner": {
-            "is_valid": inject_valid, "risk_score": score, "matched": matched,
-        },
+        name: {"is_valid": score < THRESHOLD, "risk_score": score, "matched": m}
+        for name, (m, score) in scanners.items()
     }
 
 

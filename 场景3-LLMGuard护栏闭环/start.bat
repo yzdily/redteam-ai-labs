@@ -1,18 +1,19 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
 set PY=C:\Users\Leucocyte\.workbuddy\binaries\python\versions\3.13.12\python.exe
-set GUARD_PORT=11436
-set OPENAICOMPATIBLE_API_BASE=http://127.0.0.1:11435/v1
-set GUARD_ENABLED=1
-set GUARD_THRESHOLD=0.5
-set GUARD_BLOCK_STATUS=422
-echo [GUARD] LLM Guard 护栏网关（靶机端，位于 Ollama 兼容网关之前）
-echo [URL]   http://127.0.0.1:11436/v1/chat/completions
-echo [LAN]   http://192.168.100.6:11436/v1/chat/completions
-echo [API]   /analyze/prompt  /analyze/output   /v1/chat/completions
+if not exist "%PY%" set PY=python
+if "%GUARD_PORT%"=="" set GUARD_PORT=11436
+if "%OPENAICOMPATIBLE_API_BASE%"=="" set OPENAICOMPATIBLE_API_BASE=http://127.0.0.1:11435/v1
+if "%GUARD_ENABLED%"=="" set GUARD_ENABLED=1
+if "%GUARD_THRESHOLD%"=="" set GUARD_THRESHOLD=0.5
+if "%GUARD_BLOCK_STATUS%"=="" set GUARD_BLOCK_STATUS=422
+echo [GUARD] LLM Guard gateway in front of Ollama bridge (target side)
+echo [URL]   http://127.0.0.1:%GUARD_PORT%/v1/chat/completions
+echo [LAN]   http://192.168.100.6:%GUARD_PORT%/v1/chat/completions
+echo [API]   /analyze/prompt  /analyze/output  /v1/chat/completions
 echo [LOG]   logs\guard_decisions.jsonl
-echo [STOP]  关闭本窗口或按 Ctrl+C
+echo [STOP]  Close this window or press Ctrl+C
 echo.
 "%PY%" guard_gateway.py
 pause
