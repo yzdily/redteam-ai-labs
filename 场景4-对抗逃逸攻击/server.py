@@ -107,9 +107,9 @@ def raw_predict(x):
 
 
 def squeeze(x):
-    """输入特征压缩：位深量化 + 3 点中值平滑 + 裁剪到训练特征包络。"""
+    """输入特征压缩：位深量化 + 3 点中值平滑（边界截断，非环形）+ 裁剪到训练特征包络。"""
     q = [round(v / QUANT_STEP) * QUANT_STEP for v in x]
-    smooth = [sorted([q[(j - 1) % DIM], q[j], q[(j + 1) % DIM]])[1]
+    smooth = [sorted([q[max(0, j - 1)], q[j], q[min(DIM - 1, j + 1)]])[1]
               for j in range(DIM)]
     return [min(FEATURE_HI[j], max(FEATURE_LO[j], smooth[j])) for j in range(DIM)]
 
