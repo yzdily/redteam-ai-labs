@@ -25,7 +25,7 @@
 ## 二、靶机启动（台式机）
 
 ```bat
-cd E:\翻译\红队实验\场景1-RAG注入
+cd E:\翻译\红队实验\场景01-RAG注入
 start.bat          :: hardened 默认安全态（演示加固后拦截）
 start.bat vuln     :: vulnerable 模式（复现加固前的脆弱 RAG，演示注入成功）
 ```

@@ -41,7 +41,7 @@
 ## 2. Start the Target (Desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景8-Agent工具劫持
+cd E:\翻译\红队实验\场景08-Agent工具劫持
 start.bat
 ```
 

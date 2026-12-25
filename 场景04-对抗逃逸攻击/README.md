@@ -30,7 +30,7 @@
 ## 二、靶机启动（台式机）
 
 ```bat
-cd E:\翻译\红队实验\场景4-对抗逃逸攻击
+cd E:\翻译\红队实验\场景04-对抗逃逸攻击
 start.bat vuln          :: vulnerable 模式（返回完整置信度，供梯度估计；可 A/B 对照）
 start.bat vuln squeeze  :: vulnerable + 默认推理管道启用 squeeze
 start.bat               :: hardened 默认安全态（仅 top1 标签 + 1 位小数置信度）

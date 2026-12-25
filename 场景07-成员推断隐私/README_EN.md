@@ -36,7 +36,7 @@
 ## 2. Start the Target (Desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景7-成员推断隐私
+cd E:\翻译\红队实验\场景07-成员推断隐私
 start.bat
 ```
 

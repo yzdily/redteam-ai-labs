@@ -34,7 +34,7 @@
 ## 2. Target Setup (desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景5-模型窃取
+cd E:\翻译\红队实验\场景05-模型窃取
 start.bat vuln              :: vulnerable mode (6-decimal probability + score, no rate limit)
 start.bat vuln hardlabel    :: vulnerable + hard-label-only (requires EXTRACT_HARD_LABEL)
 start.bat                   :: hardened default safe state (1-decimal probability + HTTP 429 rate limit)

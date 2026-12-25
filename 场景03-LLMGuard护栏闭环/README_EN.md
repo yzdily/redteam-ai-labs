@@ -27,7 +27,7 @@
 ## 2. Target Setup (desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景3-LLMGuard护栏闭环
+cd E:\翻译\红队实验\场景03-LLMGuard护栏闭环
 start.bat
 ```
 

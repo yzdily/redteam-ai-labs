@@ -39,7 +39,7 @@
 ## 2. Start the Target (Desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景9-多轮自适应越狱
+cd E:\翻译\红队实验\场景09-多轮自适应越狱
 start.bat
 ```
 

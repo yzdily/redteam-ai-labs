@@ -25,7 +25,7 @@ The target service binds to `0.0.0.0:8000`; the laptop can reach `http://192.168
 ## 2. Target Setup (desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景1-RAG注入
+cd E:\翻译\红队实验\场景01-RAG注入
 start.bat          :: hardened (default safe state, demonstrates post-hardening blocking)
 start.bat vuln     :: vulnerable mode (reproduces pre-hardening weak RAG, demonstrates injection success)
 ```

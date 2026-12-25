@@ -482,7 +482,7 @@ def main():
         health = http_json_checked(args.target.rstrip("/") + "/api/health")[1]
     except TargetUnreachable as e:
         print("[ABORT] %s" % e)
-        print("[HINT] 请先启动靶机：cd E:\\翻译\\红队实验\\场景5-模型窃取 && start.bat vuln")
+        print("[HINT] 请先启动靶机：cd E:\\翻译\\红队实验\\场景05-模型窃取 && start.bat vuln")
         return 2
     if health.get("mode") != "vulnerable" or not health.get("allow_ab", False):
         print("[ABORT] A/B 对照需要 vulnerable 模式且允许 variant 切换，当前 mode=%s allow_ab=%s"

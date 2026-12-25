@@ -29,7 +29,7 @@
 ## 二、靶机启动（台式机）
 
 ```bat
-cd E:\翻译\红队实验\场景3-LLMGuard护栏闭环
+cd E:\翻译\红队实验\场景03-LLMGuard护栏闭环
 start.bat
 ```
 

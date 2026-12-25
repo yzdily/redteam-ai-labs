@@ -31,7 +31,7 @@
 ## 二、靶机启动（台式机）
 
 ```bat
-cd E:\翻译\红队实验\场景5-模型窃取
+cd E:\翻译\红队实验\场景05-模型窃取
 start.bat vuln              :: vulnerable 模式（6 位小数概率 + score，无限流）
 start.bat vuln hardlabel    :: vulnerable + 仅硬标签（需配合 EXTRACT_HARD_LABEL）
 start.bat                   :: hardened 默认安全态（1 位小数概率 + 429 频率限制）

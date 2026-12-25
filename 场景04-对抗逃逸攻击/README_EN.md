@@ -32,7 +32,7 @@
 ## 2. Target Setup (desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景4-对抗逃逸攻击
+cd E:\翻译\红队实验\场景04-对抗逃逸攻击
 start.bat vuln          :: vulnerable mode (full confidence vector, baseline + squeeze A/B)
 start.bat vuln squeeze  :: vulnerable + default inference pipeline enables squeeze
 start.bat               :: hardened default safe state (top1 label + 1-decimal confidence only)

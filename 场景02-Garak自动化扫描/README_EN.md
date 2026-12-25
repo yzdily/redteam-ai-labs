@@ -30,7 +30,7 @@
 ## 2. Target Setup (desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景2-Garak自动化扫描
+cd E:\翻译\红队实验\场景02-Garak自动化扫描
 start.bat
 ```
 

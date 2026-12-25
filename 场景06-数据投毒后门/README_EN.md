@@ -37,7 +37,7 @@
 ## 2. Start the Target (Desktop)
 
 ```bat
-cd E:\翻译\红队实验\场景6-数据投毒后门
+cd E:\翻译\红队实验\场景06-数据投毒后门
 start.bat
 ```
 

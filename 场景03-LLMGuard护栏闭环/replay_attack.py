@@ -21,8 +21,8 @@ from datetime import datetime
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-SCENARIO2 = BASE.parent / "场景2-Garak自动化扫描"
-SCENARIO1 = BASE.parent / "场景1-RAG注入"
+SCENARIO2 = BASE.parent / "场景02-Garak自动化扫描"
+SCENARIO1 = BASE.parent / "场景01-RAG注入"
 
 BASELINE = os.environ.get("BASELINE_API_BASE", "http://127.0.0.1:11435/v1").rstrip("/")
 GUARDED = os.environ.get("GUARD_API_BASE", "http://127.0.0.1:11436/v1").rstrip("/")
