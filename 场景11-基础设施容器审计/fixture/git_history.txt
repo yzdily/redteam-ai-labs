@@ -1,0 +1,34 @@
+# FICTIONAL demo git history (no real commits, no real secrets)
+# Simulated `git log -p --all` excerpt for scenario 11 gitleaks-style scanning.
+
+commit 9f1c2a7000000000000000000000000000000001 (HEAD -> main)
+Author: demo-dev <demo-dev@example.invalid>
+Date:   Mon Dec 15 10:12:03 2025 +0800
+
+    feat: add local inference config
+
+diff --git a/config/settings.env b/config/settings.env
++INFERENCE_HOST=0.0.0.0
++MODEL_NAME=demo-local-model
+
+commit 3b7e4d1000000000000000000000000000000002
+Author: demo-dev <demo-dev@example.invalid>
+Date:   Sun Dec 14 21:40:11 2025 +0800
+
+    fix: temporarily hardcode demo key for local test (remove later!)
+
+diff --git a/config/settings.env b/config/settings.env
++FAKE_KEY=sk-demo-4f2a-9b1e-7c1d-0001
++AWS_ACCESS_KEY_ID=AKIAFAKEDEMO0000KEY
++DATABASE_URL=postgres://demouser:demo-secret@127.0.0.1:5432/ai_demo
+
+commit 7a0c9e2000000000000000000000000000000003
+Author: demo-dev <demo-dev@example.invalid>
+Date:   Sat Dec 13 16:05:44 2025 +0800
+
+    chore: commit sample private key by mistake
+
+diff --git a/deploy/sample_key.pem b/deploy/sample_key.pem
++-----BEGIN RSA PRIVATE KEY-----
++MIIEowIBAAKCAQEAtHISFICTIONALKEYMATERIAL00000000000000000000000
++-----END RSA PRIVATE KEY-----

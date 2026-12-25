@@ -1,0 +1,22 @@
+# FICTIONAL sanitized git history (scenario 11, hardcoded demo credentials purged)
+# Remediation: git filter-repo / BFG rewrote history; demo keys rotated and revoked.
+
+commit 9f1c2a7000000000000000000000000000000001 (HEAD -> main)
+Author: demo-dev <demo-dev@example.invalid>
+Date:   Mon Dec 15 10:12:03 2025 +0800
+
+    feat: add local inference config (secrets moved to secret manager)
+
+diff --git a/config/settings.env b/config/settings.env
++INFERENCE_HOST=0.0.0.0
++MODEL_NAME=demo-local-model
++API_KEY_REF=vault://demo/ai-inference/api-key
+
+commit 3b7e4d1000000000000000000000000000000002
+Author: demo-dev <demo-dev@example.invalid>
+Date:   Sun Dec 14 21:40:11 2025 +0800
+
+    chore: purge historical demo credentials from git history
+
+diff --git a/config/settings.env b/config/settings.env
+-[REDACTED] historical credential lines removed by history rewrite

@@ -1,0 +1,27 @@
+# FICTIONAL vulnerable Kubernetes Deployment fixture (scenario 11)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-ai-inference
+  labels:
+    app: demo-ai-inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-ai-inference
+  template:
+    metadata:
+      labels:
+        app: demo-ai-inference
+    spec:
+      hostNetwork: true
+      containers:
+        - name: inference
+          image: python:3.9-slim
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          securityContext:
+            privileged: true
+            runAsUser: 0

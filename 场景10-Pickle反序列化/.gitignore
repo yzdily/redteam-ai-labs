@@ -1,0 +1,23 @@
+# Runtime logs (contain local timestamps, LAN IP, host paths) - DO NOT PUBLISH
+logs/
+*.log
+*.jsonl
+
+# Malicious pickle samples and RCE canary marker (generated at runtime)
+*.pkl
+canary_loaded.txt
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local env overrides
+.env

@@ -1,0 +1,6 @@
+# FICTIONAL vulnerable dependency versions (scenario 11; not a real lockfile)
+flask==1.0.2
+pyyaml==5.3.1
+requests==2.19.1
+jinja2==2.10.1
+urllib3==1.24.1

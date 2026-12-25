@@ -1,0 +1,54 @@
+# FICTIONAL hardened Kubernetes Deployment (scenario 11)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-ai-inference
+  labels:
+    app: demo-ai-inference
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-ai-inference
+  template:
+    metadata:
+      labels:
+        app: demo-ai-inference
+    spec:
+      hostNetwork: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: inference
+          image: python:3.11-slim
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
