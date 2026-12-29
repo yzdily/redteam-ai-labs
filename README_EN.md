@@ -65,6 +65,16 @@ redteam-ai-labs/
 
 ---
 
+## Contact
+
+Interested in reproducing the labs, AI red-teaming practice, or security research? Scan the QR code below to add me on WeChat (mention `redteam-ai-labs`):
+
+<img src="mmqrcode1798531934499.png" width="220" alt="WeChat QR code">
+
+> For technical discussion and authorized practice only. No unauthorized testing.
+
+---
+
 ## Disclaimer
 
 This project is intended solely for AI security research and authorized red-team education. Users must ensure explicit authorization for any target system and comply with applicable laws. The author assumes no liability for misuse.
