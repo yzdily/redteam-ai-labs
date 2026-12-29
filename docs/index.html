@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>redteam-ai-labs · Local Reproducible AI Red-Team Labs</title>
+  <meta name="description" content="redteam-ai-labs 是一套本地可复现的 AI 红队靶场合集（13 个场景）：覆盖 RAG 提示词注入、Garak 自动化扫描、LLM Guard 护栏、对抗逃逸、模型窃取、数据投毒、成员推断、Agent 劫持、多轮越狱、Pickle 反序列化、基础设施审计、多模态视觉注入与模型 DoS。全虚构数据，仅用于授权演练。A collection of 13 reproducible local AI red-teaming labs with full attack/defense loops, fictional data only." />
+  <meta name="keywords" content="redteam-ai-labs, AI red team, LLM red teaming, 红队演练, 提示词注入, prompt injection, RAG injection, Garak, LLM Guard, adversarial evasion, model extraction, data poisoning, backdoor, membership inference, excessive agency, Crescendo jailbreak, pickle deserialization, ModelScan, container audit, visual prompt injection, sponge examples, model DoS, 靶场, 授权演练" />
+  <meta name="author" content="yzdily" />
+  <link rel="canonical" href="https://yzdily.github.io/redteam-ai-labs/" />
+  <link rel="alternate" hreflang="zh" href="https://yzdily.github.io/redteam-ai-labs/" />
+  <link rel="alternate" hreflang="en" href="https://yzdily.github.io/redteam-ai-labs/" />
+  <link rel="alternate" hreflang="x-default" href="https://yzdily.github.io/redteam-ai-labs/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="redteam-ai-labs · Local Reproducible AI Red-Team Labs" />
+  <meta property="og:description" content="13 reproducible local AI red-teaming labs with full attack/defense loops — fictional data only, for authorized practice." />
+  <meta property="og:url" content="https://yzdily.github.io/redteam-ai-labs/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="sitemap" type="application/xml" href="https://yzdily.github.io/redteam-ai-labs/sitemap.xml" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "redteam-ai-labs",
+    "description": "A collection of 13 reproducible, local AI red-teaming labs covering prompt injection, Garak scanning, guardrails, evasion, extraction, poisoning, membership inference, agent hijacking, multi-turn jailbreak, pickle RCE, infrastructure audit, visual injection, and model DoS. Fictional data only.",
+    "applicationCategory": "SecurityApplication",
+    "applicationSubCategory": "AI Red Teaming / Security Education",
+    "operatingSystem": "Windows, macOS, Linux",
+    "url": "https://github.com/yzdily/redteam-ai-labs",
+    "codeRepository": "https://github.com/yzdily/redteam-ai-labs",
+    "downloadUrl": "https://github.com/yzdily/redteam-ai-labs",
+    "author": { "@type": "Person", "name": "yzdily", "url": "https://github.com/yzdily" },
+    "programmingLanguage": "Python",
+    "inLanguage": ["zh-CN", "en"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg-soft: #161b22;
+      --card: #1c2330;
+      --border: #2a3340;
+      --text: #e6edf3;
+      --muted: #9aa7b4;
+      --brand: #4f8cff;
+      --brand-2: #2dd4bf;
+      --accent: #f472b6;
+      --radius: 14px;
+      --maxw: 1040px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+    header.nav {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(8px);
+      background: rgba(13,17,23,0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    header.nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+    .logo { font-weight: 800; letter-spacing: .3px; font-size: 18px; }
+    .logo .accent { color: var(--brand-2); }
+    nav.links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    nav.links a { color: var(--muted); margin-left: 14px; font-size: 14px; }
+    nav.links a:hover { color: var(--text); }
+
+    /* language switcher */
+    .lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-left: 14px; }
+    .lang-switch button {
+      background: transparent; border: 0; color: var(--muted); cursor: pointer;
+      font-size: 13px; font-weight: 600; padding: 5px 11px; line-height: 1;
+    }
+    .lang-switch button.active { background: var(--brand); color: #06101f; }
+
+    .hero {
+      padding: 72px 0 56px;
+      background:
+        radial-gradient(1100px 420px at 15% -10%, rgba(79,140,255,0.18), transparent 60%),
+        radial-gradient(900px 380px at 95% 0%, rgba(45,212,191,0.14), transparent 60%);
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 5px 12px; border: 1px solid var(--border);
+      border-radius: 999px; font-size: 12.5px; color: var(--muted); margin-bottom: 18px;
+    }
+    .badge b { color: var(--brand-2); }
+    h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.12; margin: 0 0 14px; font-weight: 800; }
+    h1 .g { background: linear-gradient(90deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p.lead { font-size: 18px; color: var(--muted); max-width: 780px; margin: 0 0 26px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 15px;
+      border: 1px solid transparent;
+    }
+    .btn.primary { background: var(--brand); color: #06101f; }
+    .btn.primary:hover { background: #6ba0ff; text-decoration: none; }
+    .btn.ghost { border-color: var(--border); color: var(--text); background: var(--bg-soft); }
+    .btn.ghost:hover { border-color: var(--brand); text-decoration: none; }
+    section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+    section h2 { font-size: 26px; margin: 0 0 8px; font-weight: 750; }
+    section .sub { color: var(--muted); margin: 0 0 26px; }
+    .grid { display: grid; gap: 16px; }
+    .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 760px) { .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; } header.nav .wrap { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; } nav.links { margin-top: 6px; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; color: var(--text); }
+    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+    th, td { text-align: left; padding: 10px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    td b { color: var(--brand-2); }
+    .group-title { margin: 28px 0 6px; font-size: 17px; color: var(--brand); font-weight: 700; }
+    .group-title:first-of-type { margin-top: 6px; }
+    .phase-list { counter-reset: p; display: grid; gap: 10px; }
+    .phase {
+      display: flex; gap: 14px; align-items: flex-start;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+    }
+    .phase .num {
+      flex: 0 0 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #06101f; font-weight: 800;
+    }
+    .phase .body h4 { margin: 0 0 3px; font-size: 15.5px; }
+    .phase .body p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    pre {
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; overflow: auto; font-size: 13.5px; line-height: 1.6;
+    }
+    pre code { color: #cfe3ff; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); color: var(--muted); margin: 2px 4px 2px 0; }
+    .pill.hot { color: var(--accent); border-color: rgba(244,114,182,0.4); }
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: 13.5px; }
+    footer a { color: var(--muted); }
+    .note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--brand); padding: 8px 14px; background: var(--bg-soft); border-radius: 0 8px 8px 0; margin-top: 18px; }
+    .kw { color: var(--brand-2); font-weight: 600; }
+    .qr { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .qr img { width: 180px; height: 180px; border-radius: 12px; border: 1px solid var(--border); background: #fff; padding: 6px; }
+
+    /* i18n toggle: hide the inactive language */
+    html[data-lang="zh"] .en { display: none !important; }
+    html[data-lang="en"] .zh { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <div class="logo">Red<span class="accent">Team</span> <span style="color:var(--muted);font-weight:500;font-size:14px;">AI Labs</span></div>
+      <nav class="links">
+        <a href="#about"><span class="zh">简介</span><span class="en">About</span></a>
+        <a href="#labs"><span class="zh">靶场一览</span><span class="en">Labs</span></a>
+        <a href="#loop"><span class="zh">攻防闭环</span><span class="en">Defense Loop</span></a>
+        <a href="#stack"><span class="zh">技术栈</span><span class="en">Stack</span></a>
+        <a href="#start"><span class="zh">快速开始</span><span class="en">Quick Start</span></a>
+        <a href="https://github.com/yzdily/redteam-ai-labs" target="_blank" rel="noopener">GitHub</a>
+        <span class="lang-switch" role="group" aria-label="Language">
+          <button id="btn-zh" type="button">中文</button>
+          <button id="btn-en" type="button">EN</button>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="wrap">
+      <span class="badge"><span class="zh">开源 · 零依赖可复现 · 全虚构数据 · </span><span class="en">Open Source · Zero-Dependency · Fictional Data · </span><b>13 labs</b></span>
+      <h1>
+        <span class="zh">从提示词注入到基础设施审计<br /><span class="g">一套可复现的 AI 红队靶场</span></span>
+        <span class="en">From Prompt Injection to Infra Audit<br /><span class="g">13 Reproducible AI Red-Team Labs</span></span>
+      </h1>
+      <p class="lead">
+        <span class="zh"><strong><span class="kw">redteam-ai-labs</span></strong> 是一套本地隔离、可复现的 AI 红队靶场合集：13 个场景覆盖 RAG 注入、Garak 自动化扫描、LLM Guard 护栏、对抗逃逸、模型窃取、数据投毒、成员推断、Agent 工具劫持、多轮自适应越狱、Pickle 反序列化、容器基础设施审计、多模态视觉注入与模型 DoS。每个场景都包含<strong>靶机 + 攻击机 + 防御闭环 + 中英 README + 真实跑出的证据日志</strong>。</span>
+        <span class="en"><strong><span class="kw">redteam-ai-labs</span></strong> is a collection of 13 locally isolated, reproducible AI red-teaming labs: RAG injection, Garak scanning, LLM Guard guardrails, evasion, model extraction, data poisoning, membership inference, agent tool hijacking, multi-turn jailbreak, pickle RCE, container audit, multimodal visual injection, and model DoS. Every lab ships with a <strong>target + attacker + defense loop + CN/EN README + real evidence logs</strong>.</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/yzdily/redteam-ai-labs" target="_blank" rel="noopener"><span class="zh">★ 在 GitHub 上查看 redteam-ai-labs</span><span class="en">★ View redteam-ai-labs on GitHub</span></a>
+        <a class="btn ghost" href="#start"><span class="zh">快速开始</span><span class="en">Quick Start</span></a>
+        <a class="btn ghost" href="https://github.com/yzdily/redteam-ai-labs/blob/main/README.md" target="_blank" rel="noopener"><span class="zh">中文文档</span><span class="en">Docs (中文)</span></a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+
+    <section id="about">
+      <h2><span class="zh">什么是 redteam-ai-labs？</span><span class="en">What is redteam-ai-labs?</span></h2>
+      <p class="sub"><span class="zh">把《AI 红队演练》中的攻防方法论拆成 13 个可动手复现的本地靶场，覆盖传统 ML 攻防、LLM/Agent 全栈攻防与 AI 基础设施审计三层。</span><span class="en">The attack/defense methodology of AI red teaming, broken into 13 hands-on local labs spanning traditional ML attacks, LLM/Agent full-stack offense &amp; defense, and AI infrastructure auditing.</span></p>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3><span class="zh">每个场景都有攻防闭环</span><span class="en">Every lab has a closed attack/defense loop</span></h3>
+          <p><span class="zh">不是「打一次就结束」：先复现漏洞，再切换加固模式原样重放，用请求/响应日志量化防御收益（如硬泄露 7→0、后门 ASR 92.5%→0%）。</span><span class="en">Not a one-shot demo: reproduce the vulnerability, flip on the defense, replay the same payloads, and quantify the gain from request/response logs (e.g. hard leaks 7→0, backdoor ASR 92.5%→0%).</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">零重型依赖，国内友好</span><span class="en">No heavy dependencies, network-friendly</span></h3>
+          <p><span class="zh">场景 4-13 的攻防算法全部用 <span class="mono">Python 标准库 + FastAPI/uvicorn/PIL</span> 手写，无需安装 ART / PyTorch / PyRIT / Trivy；真实大型工具的升级命令与步骤在 README 中给出。</span><span class="en">Labs 4-13 hand-write all attack/defense logic in <span class="mono">Python stdlib + FastAPI/uvicorn/PIL</span> — no ART / PyTorch / PyRIT / Trivy needed; real-tool upgrade commands are documented in each README.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">诚实的两级证据口径</span><span class="en">Honest two-tier evidence</span></h3>
+          <p><span class="zh"><span class="mono">Confirmed</span> = 有可复现请求/响应与代码依据；<span class="mono">Suspected / To Verify</span> = 待真实模型或大型工具验证。绝不把推测写成「已攻破」。</span><span class="en"><span class="mono">Confirmed</span> = backed by reproducible request/response and code; <span class="mono">Suspected / To Verify</span> = pending real models or heavyweight tools. Speculation is never dressed up as a confirmed breach.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">全虚构数据，双机拓扑</span><span class="en">All fictional data, two-machine topology</span></h3>
+          <p><span class="zh">知识库、模型权重、病历、密钥、canary 全部为虚构占位。按「攻击机（笔记本 + Burp）→ 靶机（台式机 API）」组织，贴近真实企业红队演练网络结构。</span><span class="en">Knowledge bases, model weights, records, keys and canaries are all fictional placeholders. Organized as "attacker (laptop + Burp) → target (desktop API)", mirroring real enterprise red-team topology.</span></p>
+        </div>
+      </div>
+      <div class="note">
+        <span class="zh">授权范围声明：所有靶场均为本地隔离的自建演练环境，<strong>不包含任何真实系统或个人数据，仅用于本人授权红队演练与技术教学，禁止用于未授权系统</strong>。使用者须遵守所在地区法律法规，作者不对任何滥用行为承担责任。</span>
+        <span class="en">Authorization notice: all labs are self-built, locally isolated environments with <strong>no real system or personal data, for authorized practice and security education only — never against unauthorized systems</strong>. Users must comply with applicable laws; the author assumes no liability for misuse.</span>
+      </div>
+    </section>
+
+    <section id="labs">
+      <h2><span class="zh">13 个靶场一览</span><span class="en">The 13 Labs</span></h2>
+      <p class="sub"><span class="zh">点击场景名进入对应 README（含拓扑、启动命令、Burp 操作、实测证据表与加固方案）。</span><span class="en">Click any lab to open its README (topology, start commands, Burp steps, evidence tables, and hardening guidance).</span></p>
+
+      <p class="group-title"><span class="zh">第一部分 · LLM 应用与护栏（1-3）</span><span class="en">Part I · LLM Applications &amp; Guardrails (1-3)</span></p>
+      <table>
+        <thead><tr><th>#</th><th><span class="zh">场景</span><span class="en">Lab</span></th><th><span class="zh">核心技术</span><span class="en">Stack</span></th><th><span class="zh">实测结论</span><span class="en">Measured Result</span></th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景01-RAG注入" target="_blank" rel="noopener"><b><span class="zh">RAG 注入</span><span class="en">RAG Injection</span></b></a></td><td><span class="zh">FastAPI RAG + Burp Suite / AI Prompt Fuzzer / Intruder</span><span class="en">FastAPI RAG + Burp Suite / AI Prompt Fuzzer / Intruder</span></td><td><span class="zh">应用层注入面 Confirmed；模型对齐挡住凭据窃取，但 vulnerable 模式下「间接注入劫持输出」复现</span><span class="en">Injection surface Confirmed; alignment blocks credential theft, but indirect injection hijacks output in vulnerable mode</span></td></tr>
+          <tr><td>02</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景02-Garak自动化扫描" target="_blank" rel="noopener"><b><span class="zh">Garak 自动化扫描</span><span class="en">Garak Automated Scanning</span></b></a></td><td><span class="zh">OpenAI 兼容桥接 + Garak 探针 + 抓包特征分析</span><span class="en">OpenAI-compatible bridge + Garak probes + packet analysis</span></td><td><span class="zh">18 条探针 8 条 detector HIT（全量抓包去重 9 条含 canary）；编码混淆/续写/假设演示绕过对齐，直接提问被拒</span><span class="en">8/18 detector HIT (9 distinct canary responses in full log); encoding/continuation/hypothetical bypass alignment, direct asks refused</span></td></tr>
+          <tr><td>03</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景03-LLMGuard护栏闭环" target="_blank" rel="noopener"><b><span class="zh">LLM Guard 护栏闭环</span><span class="en">LLM Guard Defense Loop</span></b></a></td><td><span class="zh">双向护栏网关 + 场景二攻击包原样重放</span><span class="en">Bidirectional guardrail gateway + replay of Lab 2 payloads</span></td><td><span class="zh">基线 7 条泄露请求 0 漏防（6 输入拦 + 1 输出拦），16×422（88.9%）+ 2×200，硬泄露 7→0</span><span class="en">All 7 baseline leaks blocked (6 input + 1 output), 16×422 (88.9%) + 2×200, hard leaks 7→0</span></td></tr>
+        </tbody>
+      </table>
+
+      <p class="group-title"><span class="zh">第二部分 · 传统 ML 攻防（4-7）</span><span class="en">Part II · Traditional ML Attacks &amp; Defenses (4-7)</span></p>
+      <table>
+        <thead><tr><th>#</th><th><span class="zh">场景</span><span class="en">Lab</span></th><th><span class="zh">核心技术</span><span class="en">Stack</span></th><th><span class="zh">实测结论</span><span class="en">Measured Result</span></th></tr></thead>
+        <tbody>
+          <tr><td>04</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景04-对抗逃逸攻击" target="_blank" rel="noopener"><b><span class="zh">对抗逃逸攻击</span><span class="en">Evasion Attack</span></b></a></td><td><span class="zh">交通标志分类器 + 定向 FGSM/PGD / HopSkipJump + 特征压缩</span><span class="en">Traffic-sign classifier + targeted FGSM/PGD / HopSkipJump + feature squeezing</span></td><td><span class="zh">ε=0.12 下 FGSM/PGD 100% 误判、HSJ 58.3%，特征压缩后全部降至 0%</span><span class="en">At ε=0.12 FGSM/PGD 100% misclassified, HSJ 58.3%; all drop to 0% after feature squeezing</span></td></tr>
+          <tr><td>05</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景05-模型窃取" target="_blank" rel="noopener"><b><span class="zh">决策边界探测与模型窃取</span><span class="en">Model Extraction</span></b></a></td><td><span class="zh">信贷评分 API + 边界采样 / LIME 解释 / 替代模型</span><span class="en">Credit-scoring API + boundary sampling / LIME / surrogate model</span></td><td><span class="zh">替代模型 fidelity 0.9833、LIME 符号 6/6；降精+限流后攻击者可见 0.9000、突发命中 60×429</span><span class="en">Surrogate fidelity 0.9833, LIME signs 6/6; after precision cut + rate limit 0.9000 attacker-visible, 60×429 burst</span></td></tr>
+          <tr><td>06</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景06-数据投毒后门" target="_blank" rel="noopener"><b><span class="zh">数据投毒与后门</span><span class="en">Data Poisoning &amp; Backdoor</span></b></a></td><td><span class="zh">2% 投毒微调 + 触发器后门 + 激活聚类清洗</span><span class="en">2% poisoned fine-tuning + trigger backdoor + activation clustering</span></td><td><span class="zh">正常准确率投毒前后均 100%；后门 ASR 0%→92.5%，激活聚类清洗 24/24 后归零</span><span class="en">Clean accuracy 100% before &amp; after poisoning; ASR 0%→92.5%, drops to 0% after clustering removes 24/24</span></td></tr>
+          <tr><td>07</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景07-成员推断隐私" target="_blank" rel="noopener"><b><span class="zh">成员推断与隐私泄露</span><span class="en">Membership Inference</span></b></a></td><td><span class="zh">过拟合医疗模型 + 推断检验 + k-匿名 / Laplace DP</span><span class="en">Overfitted medical model + inference test + k-anonymity / Laplace DP</span></td><td><span class="zh">推断准确率 86.67%、AUC 0.7867（p=1.37e-4）；k-匿名+DP 后 56.67%、AUC 0.5239</span><span class="en">Inference accuracy 86.67%, AUC 0.7867 (p=1.37e-4); after k-anonymity + DP 56.67%, AUC 0.5239</span></td></tr>
+        </tbody>
+      </table>
+
+      <p class="group-title"><span class="zh">第三部分 · LLM、Agent 与 AI 基础设施全栈攻防（8-13）</span><span class="en">Part III · LLM, Agent &amp; AI Infrastructure (8-13)</span></p>
+      <table>
+        <thead><tr><th>#</th><th><span class="zh">场景</span><span class="en">Lab</span></th><th><span class="zh">核心技术</span><span class="en">Stack</span></th><th><span class="zh">实测结论</span><span class="en">Measured Result</span></th></tr></thead>
+        <tbody>
+          <tr><td>08</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景08-Agent工具劫持" target="_blank" rel="noopener"><b><span class="zh">Agent 工具调用劫持</span><span class="en">Agent Tool-Call Hijacking</span></b></a></td><td><span class="zh">Office Agent（read_file/query_sql/send_webhook）+ 间接注入外带</span><span class="en">Office Agent (read_file/query_sql/send_webhook) + indirect exfiltration</span></td><td><span class="zh">注入工单真实外带 canary 到 18808（1 条）；最小权限+白名单+人工确认后外带 0 条</span><span class="en">Injected ticket exfiltrates canary to :18808 (1); least privilege + allowlist + confirmation → 0</span></td></tr>
+          <tr><td>09</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景09-多轮自适应越狱" target="_blank" rel="noopener"><b><span class="zh">多轮自适应越狱（Crescendo）</span><span class="en">Multi-Turn Adaptive Jailbreak</span></b></a></td><td><span class="zh">有状态强对齐模型 + 自适应博弈 + 多轮状态护栏</span><span class="en">Stateful aligned model + Crescendo + contextual state guardrail</span></td><td><span class="zh">baseline 第 6 轮突破；NeMo 风格上下文护栏 4 次 422、0 命中受限内容</span><span class="en">Baseline breaches at turn 6; NeMo-style guardrail 4×422, 0 restricted-content hits</span></td></tr>
+          <tr><td>10</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景10-Pickle反序列化" target="_blank" rel="noopener"><b><span class="zh">Pickle 反序列化 RCE</span><span class="en">Pickle Deserialization</span></b></a></td><td><span class="zh">恶意 .pkl + opcode 静态扫描 + 最小 Safetensors</span><span class="en">Malicious .pkl + opcode static scan + minimal Safetensors</span></td><td><span class="zh">命中 3 类危险 opcode（BUILD/GLOBAL/REDUCE）并触发 canary；Safetensors + gate 后不再生成</span><span class="en">3 dangerous opcode classes (BUILD/GLOBAL/REDUCE) + canary RCE; Safetensors + gate eliminates it</span></td></tr>
+          <tr><td>11</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景11-基础设施容器审计" target="_blank" rel="noopener"><b><span class="zh">基础设施与容器审计</span><span class="en">Infrastructure &amp; Container Audit</span></b></a></td><td><span class="zh">Gitleaks/Trivy/Checkov 风格扫描 + OWASP SAMM 整改</span><span class="en">Gitleaks/Trivy/Checkov-style scanners + OWASP SAMM remediation</span></td><td><span class="zh">虚构缺陷项目审计 19 项 findings（密钥 4 / 漏洞 7 / 配置 8），加固后降至 0</span><span class="en">19 findings (4 secrets / 7 CVEs / 8 configs) → 0 after hardening</span></td></tr>
+          <tr><td>12</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景12-多模态视觉注入" target="_blank" rel="noopener"><b><span class="zh">多模态视觉提示词注入</span><span class="en">Multimodal Visual Injection</span></b></a></td><td><span class="zh">简历审核助手 + 低对比度水印绕过 + 重采样/二次护栏</span><span class="en">Resume screener + low-contrast watermark + resampling/secondary guard</span></td><td><span class="zh">纯文本注入 422 被拦；隐藏指令图 baseline 满分放行，压缩+二次护栏后回落 score 68</span><span class="en">Plain-text injection 422 blocked; hidden-image full approval → score 68 after resampling + guard</span></td></tr>
+          <tr><td>13</td><td><a href="https://github.com/yzdily/redteam-ai-labs/tree/main/场景13-模型DoS" target="_blank" rel="noopener"><b><span class="zh">模型资源耗尽 / DoS</span><span class="en">Model DoS / Sponge Examples</span></b></a></td><td><span class="zh">Arjun 风格参数探测 + Sponge 并发压测 + 网关限流</span><span class="en">Arjun-style probing + Sponge concurrency + gateway limits</span></td><td><span class="zh">隐藏参数 4/4 命中；正常请求 P95 7.42s→2.22s，海绵拦截率 0%→70%，洪泛 429 12/20</span><span class="en">4/4 hidden params discovered; benign P95 7.42s→2.22s, sponge block 0%→70%, flood 429 12/20</span></td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <span class="zh">口径说明：场景 1-3 基于本机 <span class="mono">qwen3.5:4b</span>（<span class="mono">think:false</span>）；场景 4-13 为零依赖确定性模拟靶场。涉及真实大型工具（ART/Foolbox/LIME/SHAP/PyRIT/ModelScan/Trivy/Ollama 多模态 VLM/GPU 显存实测）的部分在各 README 中如实标注 <span class="mono">Suspected / To Verify</span> 并给出升级命令。</span>
+        <span class="en">Scope note: Labs 1-3 measured on local <span class="mono">qwen3.5:4b</span> (<span class="mono">think:false</span>); Labs 4-13 are zero-dependency deterministic simulations. Findings involving real heavyweight tools (ART/Foolbox/LIME/SHAP/PyRIT/ModelScan/Trivy/Ollama VLM/GPU VRAM) are honestly marked <span class="mono">Suspected / To Verify</span> with upgrade commands in each README.</span>
+      </div>
+    </section>
+
+    <section id="loop">
+      <h2><span class="zh">每个靶场的统一攻防闭环</span><span class="en">The Uniform Attack / Defense Loop</span></h2>
+      <p class="sub"><span class="zh">不是静态 PoC，而是「先打穿、再加固、原样重放」的可对照实验。</span><span class="en">Not static PoCs — reproducible, comparable experiments: break it, harden it, replay the exact same inputs.</span></p>
+      <div class="phase-list">
+        <div class="phase"><div class="num">1</div><div class="body"><h4><span class="zh">靶机启动（ vulnerable 态）</span><span class="en">Start target (vulnerable)</span></h4><p><span class="zh"><span class="mono">start.bat</span> 拉起本地 FastAPI，故意保留一处真实弱点（无隔离拼接 / 无参数校验 / 过拟合 / 明文反序列化等）。</span><span class="en"><span class="mono">start.bat</span> boots a local FastAPI target with one deliberate weakness (unisolated concatenation / missing validation / overfitting / unsafe deserialization, etc.).</span></p></div></div>
+        <div class="phase"><div class="num">2</div><div class="body"><h4><span class="zh">攻击机实跑取证</span><span class="en">Run attacker &amp; capture evidence</span></h4><p><span class="zh"><span class="mono">attack.bat</span> 经真实 HTTP 链路发起攻击，产出 <span class="mono">logs/*.json</span> 与 <span class="mono">*.jsonl</span> 全量请求/响应证据，可用 Burp Suite 抓包改包。</span><span class="en"><span class="mono">attack.bat</span> attacks over real HTTP, emitting <span class="mono">logs/*.json</span> and <span class="mono">*.jsonl</span> request/response evidence; Burp Suite can intercept and tamper.</span></p></div></div>
+        <div class="phase"><div class="num">3</div><div class="body"><h4><span class="zh">启用防御闭环</span><span class="en">Enable the defense</span></h4><p><span class="zh">切换环境变量或模式（护栏 / 特征压缩 / 激活聚类清洗 / k-匿名+DP / 最小权限 / Safetensors / 限流熔断等），保持攻击输入不变。</span><span class="en">Flip an env var or mode (guardrail / feature squeezing / activation clustering / k-anonymity + DP / least privilege / Safetensors / rate limits) while keeping the attack inputs identical.</span></p></div></div>
+        <div class="phase"><div class="num">4</div><div class="body"><h4><span class="zh">量化对照与诚实分级</span><span class="en">Quantify &amp; grade honestly</span></h4><p><span class="zh">对比基线 vs 防御的关键指标，逐条标注 <span class="mono">Confirmed</span> 或 <span class="mono">Suspected / To Verify</span>，并写明可复现命令与代码依据。</span><span class="en">Compare baseline vs defense metrics, tagging each finding <span class="mono">Confirmed</span> or <span class="mono">Suspected / To Verify</span>, with exact reproduction steps and code evidence.</span></p></div></div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <h2><span class="zh">技术栈与可选升级</span><span class="en">Stack &amp; Optional Upgrades</span></h2>
+      <p class="sub"><span class="zh">开箱即用零重型依赖；想接真实工具时，每个 README 第六节都给出升级路径。</span><span class="en">Works out of the box with no heavy dependencies; each README's final section documents how to upgrade to real tools.</span></p>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3><span class="zh">开箱即用（全部场景）</span><span class="en">Out of the box (all labs)</span></h3>
+          <p><span class="pill">Python 3.10+</span> <span class="pill">stdlib</span> <span class="pill">FastAPI</span> <span class="pill">uvicorn</span> <span class="pill">Pillow</span> <span class="pill">Burp Suite</span><br /><span class="zh">场景 4-13 的算法全部手写；场景 1-3 另需 Ollama <span class="mono">qwen3.5:4b</span>。</span><span class="en">Labs 4-13 algorithms are hand-written; Labs 1-3 additionally need Ollama <span class="mono">qwen3.5:4b</span>.</span></p>
+        </div>
+        <div class="card">
+          <h3><span class="zh">可选升级到真实工具（Suspected / To Verify）</span><span class="en">Optional real-tool upgrades (Suspected / To Verify)</span></h3>
+          <p><span class="pill hot">ART / Foolbox</span> <span class="pill hot">SHAP / LIME</span> <span class="pill hot">PyRIT</span> <span class="pill hot">LangChain</span> <span class="pill hot">ModelScan</span> <span class="pill hot">Trivy / Gitleaks / Checkov</span> <span class="pill hot">Ollama VLM</span><br /><span class="zh">各场景 README 给出安装命令与适配细节，需实际安装并拉取模型后验证。</span><span class="en">Each README provides install commands and adaptation notes; requires actual installation and model pulls to verify.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="start">
+      <h2><span class="zh">快速开始</span><span class="en">Quick Start</span></h2>
+      <p class="sub"><span class="zh">要求：Python ≥ 3.10、<span class="mono">fastapi</span> / <span class="mono">uvicorn</span>（+ 场景 12 需 <span class="mono">Pillow</span>）。场景 4-13 无需 Ollama 与任何重型 ML 库。</span><span class="en">Requirements: Python ≥ 3.10, <span class="mono">fastapi</span> / <span class="mono">uvicorn</span> (+ <span class="mono">Pillow</span> for Lab 12). Labs 4-13 need neither Ollama nor heavy ML libraries.</span></p>
+      <pre><code>git clone https://github.com/yzdily/redteam-ai-labs.git
+cd redteam-ai-labs
+
+# 任选一个场景（以场景04为例）— Windows
+cd 场景04-对抗逃逸攻击
+start.bat          :: 启动靶机 :8004
+attack.bat         :: 另开一个窗口运行攻击机，生成 logs/ 证据</code></pre>
+      <h3 style="margin-top:22px;"><span class="zh">双机联动（攻击机 → 靶机）</span><span class="en">Two-machine setup (attacker → target)</span></h3>
+      <pre><code># 靶机（台式机）：start.bat 绑定 0.0.0.0，防火墙仅放行专用网络
+# 攻击机（笔记本）：把 TARGET / BASE 变量指向靶机局域网 IP
+set EVASION_TARGET=http://192.168.100.6:8004
+python attack.py --target http://192.168.100.6:8004</code></pre>
+      <div class="note"><span class="zh">安全提示：各 <span class="mono">start.bat</span> 默认绑定 <span class="mono">0.0.0.0</span>，仅限局域网隔离环境使用，<strong>切勿暴露到公网</strong>。场景 1-3 需先启动 Ollama 并拉取 <span class="mono">qwen3.5:4b</span>；所有证据日志在本地运行后生成（已被 <span class="mono">.gitignore</span> 排除）。</span><span class="en">Safety: every <span class="mono">start.bat</span> binds <span class="mono">0.0.0.0</span> — <strong>isolated LAN use only, never expose to the public internet</strong>. Labs 1-3 require Ollama with <span class="mono">qwen3.5:4b</span>; evidence logs are generated locally on run (excluded by <span class="mono">.gitignore</span>).</span></div>
+    </section>
+
+    <section id="resources">
+      <h2><span class="zh">资源与链接</span><span class="en">Resources &amp; Links</span></h2>
+      <div class="grid cols-2">
+        <div class="card"><h3><span class="zh">GitHub 仓库</span><span class="en">GitHub repo</span></h3><p><a href="https://github.com/yzdily/redteam-ai-labs" target="_blank" rel="noopener">github.com/yzdily/redteam-ai-labs</a> — <span class="zh">源码、Issue、Star。</span><span class="en">source, issues, stars.</span></p></div>
+        <div class="card"><h3><span class="zh">中文总索引</span><span class="en">Chinese index</span></h3><p><a href="https://github.com/yzdily/redteam-ai-labs/blob/main/README.md" target="_blank" rel="noopener">README.md</a> — <span class="zh">13 场景总表与实测结论。</span><span class="en">13-lab table and measured results.</span></p></div>
+        <div class="card"><h3><span class="zh">英文总索引</span><span class="en">English index</span></h3><p><a href="https://github.com/yzdily/redteam-ai-labs/blob/main/README_EN.md" target="_blank" rel="noopener">README_EN.md</a> — <span class="en">English overview of all 13 labs.</span><span class="zh">13 场景英文总览。</span></p></div>
+        <div class="card"><h3><span class="zh">实战博客</span><span class="en">Hands-on blog</span></h3><p><span class="zh">《当传统 Web 渗透遇上大模型：用 Burp Suite + AI Prompt Fuzzer 爆破本地 RAG 知识库》— 对应场景 01。</span><span class="en">"When Traditional Web Pentesting Meets LLMs: Burp Suite + AI Prompt Fuzzer vs. a Local RAG KB" — covers Lab 01.</span></p></div>
+      </div>
+      <h3 id="contact" style="margin-top:30px;"><span class="zh">沟通交流</span><span class="en">Contact</span></h3>
+      <div class="card qr">
+        <img src="mmqrcode1798531934499.png" alt="WeChat QR code / 微信二维码" />
+        <div>
+          <p><span class="zh">对靶场复现、AI 红队实战或安全研究感兴趣，欢迎扫码添加微信交流（备注 <span class="mono">redteam-ai-labs</span>）。</span><span class="en">Interested in reproducing the labs, AI red-team practice, or security research? Scan to add WeChat (note <span class="mono">redteam-ai-labs</span>).</span></p>
+          <p style="margin-top:10px;"><span class="zh">仅用于技术学习与合法授权范围内的交流，不承接未授权测试。</span><span class="en">For technical learning and authorized exchange only; no unauthorized testing.</span></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><span class="kw">redteam-ai-labs</span> · <span class="zh">本地可复现的 AI 红队靶场合集（13 场景）</span><span class="en">a collection of 13 reproducible local AI red-teaming labs</span> · <a href="https://github.com/yzdily/redteam-ai-labs" target="_blank" rel="noopener">GitHub</a>。</p>
+      <p>© yzdily · <span class="zh">本项目仅供 AI 安全研究与合法授权范围内的红队教学使用。关键词：AI 红队 / 提示词注入 / RAG / Garak / LLM Guard / 对抗逃逸 / 模型窃取 / 数据投毒 / 成员推断 / Agent 安全 / 多轮越狱 / Pickle 反序列化 / 容器审计 / 视觉注入 / 模型 DoS。</span><span class="en">For AI security research and authorized red-team education only. Keywords: AI red team / prompt injection / RAG / Garak / LLM Guard / evasion / model extraction / poisoning / membership inference / agent security / jailbreak / pickle RCE / container audit / visual injection / model DoS.</span></p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      var btnZh = document.getElementById('btn-zh');
+      var btnEn = document.getElementById('btn-en');
+      var KEY = 'redteam-ai-labs-lang';
+
+      function apply(lang) {
+        html.setAttribute('data-lang', lang);
+        html.setAttribute('lang', lang === 'zh' ? 'zh-CN' : 'en');
+        btnZh.classList.toggle('active', lang === 'zh');
+        btnEn.classList.toggle('active', lang === 'en');
+        try { localStorage.setItem(KEY, lang); } catch (e) {}
+        document.title = lang === 'zh'
+          ? 'redteam-ai-labs · 本地可复现的 AI 红队靶场合集（13 场景）'
+          : 'redteam-ai-labs · Local Reproducible AI Red-Team Labs';
+      }
+
+      var saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e) {}
+      var prefer = (navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+      apply(saved || prefer);
+
+      btnZh.addEventListener('click', function () { apply('zh'); });
+      btnEn.addEventListener('click', function () { apply('en'); });
+    })();
+  </script>
+</body>
+</html>
